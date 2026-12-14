@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apartment Maintenance & Expense Ledger</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f62fe">
+</head>
+<body>
+
+  <div class="header-bar">
+    <div>
+      <h1>Apartment Ledger</h1>
+      <small class="subtitle">Offline Maintenance, Dues & Expense Tracker</small>
+    </div>
+    <div class="no-print header-actions">
+      <button id="admin-lock-btn" class="green" onclick="toggleAdminMode()">Unlock Admin</button>
+      <button class="secondary admin-only" onclick="changeAdminPin()">Change PIN</button>
+      <button class="secondary" onclick="window.print()">Save as PDF</button>
+      <button class="secondary" onclick="exportBackup()">Export Backup</button>
+      <button class="secondary admin-only" onclick="document.getElementById('import-file').click()">Import Backup</button>
+      <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)">
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="stat-card">
+      <small>Total Collected</small>
+      <div class="val" id="total-collected">₹0</div>
+    </div>
+    <div class="stat-card">
+      <small>Pending Dues</small>
+      <div class="val text-red" id="total-pending">₹0</div>
+    </div>
+    <div class="stat-card">
+      <small>Total Expenses</small>
+      <div class="val" id="total-expenses">₹0</div>
+    </div>
+    <div class="stat-card">
+      <small>Net Cash Balance</small>
+      <div class="val text-green" id="net-balance">₹0</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('dues-tab', this)">Maintenance & Dues</button>
+    <button class="tab-btn" onclick="switchTab('owners-tab', this)">Dues by Owner</button>
+    <button class="tab-btn" onclick="switchTab('expenses-tab', this)">Expenses</button>
+    <button class="tab-btn" onclick="switchTab('flats-tab', this)">Flats Master List (<span id="flat-count">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: MAINTENANCE & DUES -->
+  <div id="dues-tab" class="tab-content">
+    <div class="card no-print bulk-box admin-only">
+      <h3>Add Bills for an Earlier or Advance Month</h3>
+      <div class="row no-margin">
+        <input type="month" id="bulk-month" class="max-w-200">
+        <button class="green" onclick="generateMonthlyBills()">Add Bills for This Month</button>
+        <small class="hint-text">Only needed for months before a flat was registered, or for advance payments.</small>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Maintenance & Dues Entries</h3>
+      <p class="hint-text no-print admin-only">Bills are created automatically for every registered flat. Just choose Not Paid, or the mode of payment.</p>
+
+      <!-- Filters -->
+      <div class="row no-print filter-bar">
+        <input type="text" id="filter-search" placeholder="Search Flat No or Name..." oninput="render()">
+        <input type="month" id="filter-month" onchange="render()">
+        <select id="filter-status" onchange="render()">
+          <option value="All">All Statuses</option>
+          <option value="Pending">Pending Only</option>
+          <option value="Paid">Paid Only</option>
+        </select>
+        <button class="secondary sm" onclick="clearFilters()">Show All Months</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Flat</th>
+              <th>Name</th>
+              <th>Month</th>
+              <th>Amount (₹)</th>
+              <th>Payment</th>
+              <th class="no-print admin-only">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dues-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUES BY OWNER -->
+  <div id="owners-tab" class="tab-content hidden">
+    <div class="card">
+      <h3>Pending Dues by Owner</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Flat</th>
+              <th>Owner</th>
+              <th>Unpaid Months</th>
+              <th>Total Due (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="owners-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: EXPENSES -->
+  <div id="expenses-tab" class="tab-content hidden">
+    <div class="card">
+      <h3>Apartment Expenses</h3>
+      <form class="row no-print admin-only" onsubmit="addExpense(event)">
+        <input type="date" id="exp-date" required>
+        <select id="exp-category">
+          <option value="Electricity">Electricity</option>
+          <option value="Security">Security</option>
+          <option value="Cleaning">Cleaning</option>
+          <option value="Lift Maintenance">Lift Maintenance</option>
+          <option value="Water / Pump">Water / Pump</option>
+          <option value="Plumbing / Repairs">Plumbing / Repairs</option>
+          <option value="Other">Other</option>
+        </select>
+        <input type="text" id="exp-desc" placeholder="Description / Vendor" required>
+        <input type="number" id="exp-amount" placeholder="Amount (₹)" step="0.01" min="0" required>
+        <button type="submit">Add Expense</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount (₹)</th>
+              <th class="no-print admin-only">Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: FLATS MASTER LIST -->
+  <div id="flats-tab" class="tab-content hidden">
+    <div class="card">
+      <h3>Saved Flats Master List</h3>
+      <p class="hint-text admin-only">Save your apartment flats here once to auto-generate monthly maintenance bills with one click.</p>
+      <form class="row no-print admin-only" onsubmit="addFlat(event)">
+        <input type="text" id="m-flat" placeholder="Flat No (e.g. B-204)" required>
+        <input type="text" id="m-owner" placeholder="Owner Name" required>
+        <input type="number" id="m-rate" placeholder="Monthly Maintenance (₹)" step="0.01" min="0" required>
+        <button type="submit">Save Flat</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Flat No</th>
+              <th>Owner Name</th>
+              <th>Monthly Rate (₹)</th>
+              <th class="no-print admin-only">Action</th>
+            </tr>
+          </thead>
+          <tbody id="flats-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
