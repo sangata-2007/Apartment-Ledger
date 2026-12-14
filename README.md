@@ -30,19 +30,6 @@ apartment-ledger/
 └── README.md           # Project documentation
 ```
 
----
-
-## Deployment on GitHub Pages (Free Hosting)
-
-1. **Create a GitHub Repository:** Create a new public repository (e.g., `apartment-ledger`) and upload all project files (`index.html`, `style.css`, `app.js`, etc.) to the root directory.
-2. **Enable GitHub Pages:**
-   * Go to your repository **Settings** > **Pages**.
-   * Under **Build and deployment > Source**, select **Deploy from a branch**.
-   * Choose the `main` branch and `/ (root)` folder, then click **Save**.
-3. **Launch:** Wait 1–2 minutes and open your live site at `https://<your-username>.github.io/apartment-ledger/`.
-
----
-
 ## Data Storage & Backup Disclaimer
 
 Because this application runs without a cloud database, **all entries are stored locally in your browser's `localStorage`** on the specific device being used:
