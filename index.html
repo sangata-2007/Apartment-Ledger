@@ -13,17 +13,31 @@
   <div class="header-bar">
     <div>
       <h1>Apartment Ledger</h1>
-      <small class="subtitle">Offline Maintenance, Dues & Expense Tracker</small>
+      <small class="subtitle">Maintenance, Dues &amp; Expense Tracker</small>
     </div>
     <div class="no-print header-actions">
-      <button id="admin-lock-btn" class="green" onclick="toggleAdminMode()">Unlock Admin</button>
-      <button class="secondary admin-only" onclick="changeAdminPin()">Change PIN</button>
+      <button id="admin-lock-btn" class="green" onclick="toggleAdminMode()">Admin Login</button>
       <button class="secondary" onclick="window.print()">Save as PDF</button>
       <button class="secondary" onclick="exportBackup()">Export Backup</button>
-      <button class="secondary admin-only" onclick="document.getElementById('import-file').click()">Import Backup</button>
+      <button class="secondary admin-only" onclick="document.getElementById('import-file').click()">Import Old Backup</button>
       <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)">
     </div>
   </div>
+
+  <div id="status-banner" class="status-banner hidden no-print">Loading latest records…</div>
+
+  <dialog id="login-dialog" class="no-print">
+    <form class="login-form" onsubmit="submitLogin(event)">
+      <h3>Admin Login</h3>
+      <input type="email" id="login-email" placeholder="Admin email" autocomplete="username" required>
+      <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" required>
+      <div class="form-error" id="login-error"></div>
+      <div class="row no-margin">
+        <button type="submit" class="green">Login</button>
+        <button type="button" class="secondary" onclick="document.getElementById('login-dialog').close()">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Summary Cards -->
   <div class="summary-grid">
@@ -183,6 +197,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
