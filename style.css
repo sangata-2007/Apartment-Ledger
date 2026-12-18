@@ -234,6 +234,39 @@ th {
   display: none !important;
 }
 
+.status-banner {
+  background: #eef4ff;
+  border: 1px solid #b8d4ff;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.status-banner.error {
+  background: #fff1f1;
+  border-color: #ffb3b8;
+  color: #750e13;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: min(300px, 75vw);
+}
+
+.form-error {
+  color: var(--red);
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
+
+dialog {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
 /* Hide all admin-only controls until unlocked */
 body:not(.is-admin) .admin-only {
   display: none !important;
